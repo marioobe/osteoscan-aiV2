@@ -1,0 +1,131 @@
+INFO:     Will watch for changes in these directories: ['C:\\xampp\\htdocs\\osteoscan-ai\\backend']
+INFO:     Uvicorn running on http://0.0.0.0:8000 (Press CTRL+C to quit)
+INFO:     Started reloader process [14008] using StatReload
+INFO:     Started server process [21500]
+INFO:     Waiting for application startup.
+INFO:     Application startup complete.
+2026-06-19 02:27:16.792582: I tensorflow/core/util/port.cc:153] oneDNN custom operations are on. You may see slightly different numerical results due to floating-point round-off errors from different computation orders. To turn them off, set the environment variable `TF_ENABLE_ONEDNN_OPTS=0`.
+2026-06-19 02:27:18.039059: I tensorflow/core/util/port.cc:153] oneDNN custom operations are on. You may see slightly different numerical results due to floating-point round-off errors from different computation orders. To turn them off, set the environment variable `TF_ENABLE_ONEDNN_OPTS=0`.
+2026-06-19 02:27:22.200283: I tensorflow/core/platform/cpu_feature_guard.cc:210] This TensorFlow binary is optimized to use available CPU instructions in performance-critical operations.
+To enable the following instructions: AVX2 FMA, in other operations, rebuild TensorFlow with the appropriate compiler flags.
+ERROR:    Exception in ASGI application
+Traceback (most recent call last):
+  File "C:\Users\Administrator\AppData\Roaming\Python\Python310\site-packages\keras\src\ops\operation.py", line 317, in from_config
+    return cls(**config)
+  File "C:\Users\Administrator\AppData\Roaming\Python\Python310\site-packages\keras\src\layers\core\dense.py", line 95, in __init__
+    super().__init__(activity_regularizer=activity_regularizer, **kwargs)
+  File "C:\Users\Administrator\AppData\Roaming\Python\Python310\site-packages\keras\src\layers\layer.py", line 291, in __init__
+    raise ValueError(
+ValueError: Unrecognized keyword arguments passed to Dense: {'quantization_config': None}
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "C:\Users\Administrator\AppData\Roaming\Python\Python310\site-packages\keras\src\saving\serialization_lib.py", line 733, in deserialize_keras_object
+    instance = cls.from_config(inner_config)
+  File "C:\Users\Administrator\AppData\Roaming\Python\Python310\site-packages\keras\src\ops\operation.py", line 319, in from_config
+    raise TypeError(
+TypeError: Error when deserializing class 'Dense' using config={'name': 'dense_2', 'trainable': True, 'dtype': 'float32', 'units': 128, 'activation': 'relu', 'use_bias': True, 'kernel_initializer': {'module': 'keras.initializers', 'class_name': 'GlorotUniform', 'config': {'seed': None}, 'registered_name': None}, 'bias_initializer': {'module': 'keras.initializers', 'class_name': 'Zeros', 'config': {}, 'registered_name': None}, 'kernel_regularizer': None, 'bias_regularizer': None, 'kernel_constraint': None, 'bias_constraint': None, 'quantization_config': None}.
+
+Exception encountered: Unrecognized keyword arguments passed to Dense: {'quantization_config': None}
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "C:\Users\Administrator\AppData\Roaming\Python\Python310\site-packages\keras\src\saving\serialization_lib.py", line 733, in deserialize_keras_object
+    instance = cls.from_config(inner_config)
+  File "C:\Users\Administrator\AppData\Roaming\Python\Python310\site-packages\keras\src\models\model.py", line 694, in from_config
+    return functional_from_config(
+  File "C:\Users\Administrator\AppData\Roaming\Python\Python310\site-packages\keras\src\models\functional.py", line 558, in functional_from_config
+    process_layer(layer_data)
+  File "C:\Users\Administrator\AppData\Roaming\Python\Python310\site-packages\keras\src\models\functional.py", line 525, in process_layer
+    layer = serialization_lib.deserialize_keras_object(
+  File "C:\Users\Administrator\AppData\Roaming\Python\Python310\site-packages\keras\src\saving\serialization_lib.py", line 735, in deserialize_keras_object
+    raise TypeError(
+TypeError: <class 'keras.src.layers.core.dense.Dense'> could not be deserialized properly. Please ensure that components that are Python object instances (layers, models, etc.) returned by `get_config()` are explicitly deserialized in the model's `from_config()` method.
+
+config={'module': 'keras.layers', 'class_name': 'Dense', 'config': {'name': 'dense_2', 'trainable': True, 'dtype': {'module': 'keras', 'class_name': 'DTypePolicy', 'config': {'name': 'float32'}, 'registered_name': None, 'shared_object_id': 138954251149552}, 'units': 128, 'activation': 'relu', 'use_bias': True, 'kernel_initializer': {'module': 'keras.initializers', 'class_name': 'GlorotUniform', 'config': {'seed': None}, 'registered_name': None}, 'bias_initializer': {'module': 'keras.initializers', 'class_name': 'Zeros', 'config': {}, 'registered_name': None}, 'kernel_regularizer': None, 'bias_regularizer': None, 'kernel_constraint': None, 'bias_constraint': None, 'quantization_config': None}, 'registered_name': None, 'build_config': {'input_shape': [None, 1280]}, 'name': 'dense_2', 'inbound_nodes': [{'args': [{'class_name': '__keras_tensor__', 'config': {'shape': [None, 1280], 'dtype': 'float32', 'keras_history': ['global_average_pooling2d_1', 0, 0]}}], 'kwargs': {}}]}.
+
+Exception encountered: Error when deserializing class 'Dense' using config={'name': 'dense_2', 'trainable': True, 'dtype': 'float32', 'units': 128, 'activation': 'relu', 'use_bias': True, 'kernel_initializer': {'module': 'keras.initializers', 'class_name': 'GlorotUniform', 'config': {'seed': None}, 'registered_name': None}, 'bias_initializer': {'module': 'keras.initializers', 'class_name': 'Zeros', 'config': {}, 'registered_name': None}, 'kernel_regularizer': None, 'bias_regularizer': None, 'kernel_constraint': None, 'bias_constraint': None, 'quantization_config': None}.
+
+Exception encountered: Unrecognized keyword arguments passed to Dense: {'quantization_config': None}
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "C:\Users\Administrator\AppData\Roaming\Python\Python310\site-packages\uvicorn\protocols\http\h11_impl.py", line 415, in run_asgi
+    result = await app(  # type: ignore[func-returns-value]
+  File "C:\Users\Administrator\AppData\Roaming\Python\Python310\site-packages\uvicorn\middleware\proxy_headers.py", line 62, in __call__
+    return await self.app(scope, receive, send)
+  File "C:\Users\Administrator\AppData\Roaming\Python\Python310\site-packages\fastapi\applications.py", line 1162, in __call__
+    await super().__call__(scope, receive, send)
+  File "C:\Users\Administrator\AppData\Roaming\Python\Python310\site-packages\starlette\applications.py", line 90, in __call__
+    await self.middleware_stack(scope, receive, send)
+  File "C:\Users\Administrator\AppData\Roaming\Python\Python310\site-packages\starlette\middleware\errors.py", line 186, in __call__
+    raise exc
+  File "C:\Users\Administrator\AppData\Roaming\Python\Python310\site-packages\starlette\middleware\errors.py", line 164, in __call__
+    await self.app(scope, receive, _send)
+  File "C:\Users\Administrator\AppData\Roaming\Python\Python310\site-packages\starlette\middleware\cors.py", line 88, in __call__
+    await self.app(scope, receive, send)
+  File "C:\Users\Administrator\AppData\Roaming\Python\Python310\site-packages\starlette\middleware\exceptions.py", line 63, in __call__
+    await wrap_app_handling_exceptions(self.app, conn)(scope, receive, send)
+  File "C:\Users\Administrator\AppData\Roaming\Python\Python310\site-packages\starlette\_exception_handler.py", line 53, in wrapped_app
+    raise exc
+  File "C:\Users\Administrator\AppData\Roaming\Python\Python310\site-packages\starlette\_exception_handler.py", line 42, in wrapped_app
+    await app(scope, receive, sender)
+  File "C:\Users\Administrator\AppData\Roaming\Python\Python310\site-packages\fastapi\middleware\asyncexitstack.py", line 18, in __call__
+    await self.app(scope, receive, send)
+  File "C:\Users\Administrator\AppData\Roaming\Python\Python310\site-packages\starlette\routing.py", line 660, in __call__
+    await self.middleware_stack(scope, receive, send)
+  File "C:\Users\Administrator\AppData\Roaming\Python\Python310\site-packages\starlette\routing.py", line 680, in app
+    await route.handle(scope, receive, send)
+  File "C:\Users\Administrator\AppData\Roaming\Python\Python310\site-packages\fastapi\routing.py", line 1609, in handle
+    await self.original_router.handle(scope, receive, send)
+  File "C:\Users\Administrator\AppData\Roaming\Python\Python310\site-packages\fastapi\routing.py", line 2047, in handle
+    await included_router._handle_selected(scope, receive, send)
+  File "C:\Users\Administrator\AppData\Roaming\Python\Python310\site-packages\fastapi\routing.py", line 1629, in _handle_selected
+    await original_route.handle(scope, receive, send)
+  File "C:\Users\Administrator\AppData\Roaming\Python\Python310\site-packages\fastapi\routing.py", line 1218, in handle
+    await app(scope, receive, send)
+  File "C:\Users\Administrator\AppData\Roaming\Python\Python310\site-packages\fastapi\routing.py", line 143, in app
+    await wrap_app_handling_exceptions(app, request)(scope, receive, send)
+  File "C:\Users\Administrator\AppData\Roaming\Python\Python310\site-packages\starlette\_exception_handler.py", line 53, in wrapped_app
+    raise exc
+  File "C:\Users\Administrator\AppData\Roaming\Python\Python310\site-packages\starlette\_exception_handler.py", line 42, in wrapped_app
+    await app(scope, receive, sender)
+  File "C:\Users\Administrator\AppData\Roaming\Python\Python310\site-packages\fastapi\routing.py", line 129, in app
+    response = await f(request)
+  File "C:\Users\Administrator\AppData\Roaming\Python\Python310\site-packages\fastapi\routing.py", line 683, in app
+    raw_response = await run_endpoint_function(
+  File "C:\Users\Administrator\AppData\Roaming\Python\Python310\site-packages\fastapi\routing.py", line 337, in run_endpoint_function
+    return await dependant.call(**values)
+  File "C:\Users\Administrator\AppData\Roaming\Python\Python310\site-packages\slowapi\extension.py", line 737, in async_wrapper
+    response = await func(*args, **kwargs)  # type: ignore
+  File "C:\xampp\htdocs\osteoscan-ai\backend\app\routers\scan.py", line 53, in upload_and_predict
+    prediction = predict_image(file_bytes)
+  File "C:\xampp\htdocs\osteoscan-ai\backend\app\services\ml_inference_service.py", line 52, in predict_image
+    model = _load_model()
+  File "C:\xampp\htdocs\osteoscan-ai\backend\app\services\ml_inference_service.py", line 34, in _load_model
+    _model = load_model(settings.active_model_path)
+  File "C:\Users\Administrator\AppData\Roaming\Python\Python310\site-packages\keras\src\saving\saving_api.py", line 189, in load_model
+    return saving_lib.load_model(
+  File "C:\Users\Administrator\AppData\Roaming\Python\Python310\site-packages\keras\src\saving\saving_lib.py", line 365, in load_model
+    return _load_model_from_fileobj(
+  File "C:\Users\Administrator\AppData\Roaming\Python\Python310\site-packages\keras\src\saving\saving_lib.py", line 442, in _load_model_from_fileobj
+    model = _model_from_config(
+  File "C:\Users\Administrator\AppData\Roaming\Python\Python310\site-packages\keras\src\saving\saving_lib.py", line 431, in _model_from_config
+    model = deserialize_keras_object(
+  File "C:\Users\Administrator\AppData\Roaming\Python\Python310\site-packages\keras\src\saving\serialization_lib.py", line 735, in deserialize_keras_object
+    raise TypeError(
+TypeError: <class 'keras.src.models.functional.Functional'> could not be deserialized properly. Please ensure that components that are Python object instances (layers, models, etc.) returned by `get_config()` are explicitly deserialized in the model's `from_config()` method.
+
+config={'module': 'keras.src.models.functional', 'class_name': 'Functional', 'config': {}, 'registered_name': 'Functional', 'build_config': {'input_shape': None}, 'compile_config': {'optimizer': {'module': 'keras.optimizers', 'class_name': 'Adam', 'config': {'name': 'adam', 'learning_rate': 9.999999747378752e-05, 'weight_decay': None, 'clipnorm': None, 'global_clipnorm': None, 'clipvalue': None, 'use_ema': False, 'ema_momentum': 0.99, 'ema_overwrite_frequency': None, 'loss_scale_factor': None, 'gradient_accumulation_steps': None, 'beta_1': 0.9, 'beta_2': 0.999, 'epsilon': 1e-07, 'amsgrad': False}, 'registered_name': None}, 'loss': 'sparse_categorical_crossentropy', 'loss_weights': None, 'metrics': ['accuracy'], 'weighted_metrics': None, 'run_eagerly': False, 'steps_per_execution': 1, 'jit_compile': True}}.
+
+Exception encountered: <class 'keras.src.layers.core.dense.Dense'> could not be deserialized properly. Please ensure that components that are Python object instances (layers, models, etc.) returned by `get_config()` are explicitly deserialized in the model's `from_config()` method.
+
+config={'module': 'keras.layers', 'class_name': 'Dense', 'config': {'name': 'dense_2', 'trainable': True, 'dtype': {'module': 'keras', 'class_name': 'DTypePolicy', 'config': {'name': 'float32'}, 'registered_name': None, 'shared_object_id': 138954251149552}, 'units': 128, 'activation': 'relu', 'use_bias': True, 'kernel_initializer': {'module': 'keras.initializers', 'class_name': 'GlorotUniform', 'config': {'seed': None}, 'registered_name': None}, 'bias_initializer': {'module': 'keras.initializers', 'class_name': 'Zeros', 'config': {}, 'registered_name': None}, 'kernel_regularizer': None, 'bias_regularizer': None, 'kernel_constraint': None, 'bias_constraint': None, 'quantization_config': None}, 'registered_name': None, 'build_config': {'input_shape': [None, 1280]}, 'name': 'dense_2', 'inbound_nodes': [{'args': [{'class_name': '__keras_tensor__', 'config': {'shape': [None, 1280], 'dtype': 'float32', 'keras_history': ['global_average_pooling2d_1', 0, 0]}}], 'kwargs': {}}]}.
+
+Exception encountered: Error when deserializing class 'Dense' using config={'name': 'dense_2', 'trainable': True, 'dtype': 'float32', 'units': 128, 'activation': 'relu', 'use_bias': True, 'kernel_initializer': {'module': 'keras.initializers', 'class_name': 'GlorotUniform', 'config': {'seed': None}, 'registered_name': None}, 'bias_initializer': {'module': 'keras.initializers', 'class_name': 'Zeros', 'config': {}, 'registered_name': None}, 'kernel_regularizer': None, 'bias_regularizer': None, 'kernel_constraint': None, 'bias_constraint': None, 'quantization_config': None}.
+
+Exception encountered: Unrecognized keyword arguments passed to Dense: {'quantization_config': None}
+WARNING:  StatReload detected changes in 'app\services\ml_inference_service.py'. Reloading...

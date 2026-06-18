@@ -1,0 +1,11 @@
+﻿node_modules/
+venv/
+.env
+.env.local
+__pycache__/
+*.pyc
+.DS_Store
+*.keras
+backend/uploads/
+frontend/.next/
+
