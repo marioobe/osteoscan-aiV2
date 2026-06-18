@@ -80,12 +80,13 @@ export async function getModelVersions(token) {
   return res.json();
 }
 
-export async function uploadModelVersion(token, file, accuracy, precision, recall, notes) {
+export async function uploadModelVersion(token, file, accuracy, precision, recall, f1, notes) {
   const formData = new FormData();
   formData.append("file", file);
   formData.append("accuracy", String(accuracy));
   formData.append("precision_score", String(precision));
   formData.append("recall_score", String(recall));
+  formData.append("f1_score", String(f1));
   formData.append("notes", notes);
 
   const res = await fetch(`${API_URL}/api/admin/models/upload`, {
@@ -96,6 +97,22 @@ export async function uploadModelVersion(token, file, accuracy, precision, recal
   if (!res.ok) {
     const error = await res.json().catch(() => ({}));
     throw new Error(error.detail || "Gagal upload model");
+  }
+  return res.json();
+}
+
+export async function updateModelVersion(token, modelId, data) {
+  const res = await fetch(`${API_URL}/api/admin/models/${modelId}`, {
+    method: "PATCH",
+    headers: {
+      "Content-Type": "application/json",
+      Authorization: `Bearer ${token}`,
+    },
+    body: JSON.stringify(data),
+  });
+  if (!res.ok) {
+    const error = await res.json().catch(() => ({}));
+    throw new Error(error.detail || "Gagal mengupdate model");
   }
   return res.json();
 }

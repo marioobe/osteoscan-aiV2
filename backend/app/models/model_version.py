@@ -14,6 +14,7 @@ class ModelVersion(Base):
     accuracy = Column(Float, nullable=True)
     precision_score = Column(Float, nullable=True)
     recall_score = Column(Float, nullable=True)
+    f1_score = Column(Float, nullable=True)
     status = Column(String(20), default="inactive")        # active / inactive / rejected
     trained_at = Column(DateTime, server_default=func.now())
     notes = Column(String(255), nullable=True)

@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
-import { getModelVersions, uploadModelVersion, activateModelVersion } from "@/lib/api";
+import { getModelVersions, uploadModelVersion, activateModelVersion, updateModelVersion } from "@/lib/api";
 
 export default function ModelsPage() {
   const router = useRouter();
@@ -15,6 +15,9 @@ export default function ModelsPage() {
   const [showUpload, setShowUpload] = useState(false);
   const [uploading, setUploading] = useState(false);
   const [uploadError, setUploadError] = useState("");
+
+  const [editingId, setEditingId] = useState(null);
+  const [editForm, setEditForm] = useState({ accuracy: "", precision_score: "", recall_score: "", f1_score: "", notes: "" });
 
   const activeModel = models.find((m) => m.status === "active");
   const latestModel = models.length > 0 ? models[0] : null;
@@ -60,6 +63,43 @@ export default function ModelsPage() {
       .finally(() => setActivatingId(null));
   }
 
+  function startEdit(model) {
+    setEditingId(model.id);
+    setEditForm({
+      accuracy: model.accuracy != null ? String(model.accuracy * 100) : "",
+      precision_score: model.precision_score != null ? String(model.precision_score * 100) : "",
+      recall_score: model.recall_score != null ? String(model.recall_score * 100) : "",
+      f1_score: model.f1_score != null ? String(model.f1_score * 100) : "",
+      notes: model.notes || "",
+    });
+  }
+
+  function cancelEdit() {
+    setEditingId(null);
+    setEditForm({ accuracy: "", precision_score: "", recall_score: "", f1_score: "", notes: "" });
+  }
+
+  async function saveEdit(modelId) {
+    const token = localStorage.getItem("osteoscan_admin_token");
+    if (!token) return;
+
+    const data = {};
+    if (editForm.accuracy !== "") data.accuracy = parseFloat(editForm.accuracy) / 100;
+    if (editForm.precision_score !== "") data.precision_score = parseFloat(editForm.precision_score) / 100;
+    if (editForm.recall_score !== "") data.recall_score = parseFloat(editForm.recall_score) / 100;
+    if (editForm.f1_score !== "") data.f1_score = parseFloat(editForm.f1_score) / 100;
+    if (editForm.notes !== "") data.notes = editForm.notes;
+
+    try {
+      await updateModelVersion(token, modelId, data);
+      setActionMsg("Model berhasil diperbarui.");
+      cancelEdit();
+      fetchModels();
+    } catch (err) {
+      setActionMsg(err.message);
+    }
+  }
+
   async function handleUpload(e) {
     e.preventDefault();
     const token = localStorage.getItem("osteoscan_admin_token");
@@ -76,9 +116,10 @@ export default function ModelsPage() {
       const accuracy = parseFloat(form.accuracy.value) || 0;
       const precision = parseFloat(form.precision.value) || 0;
       const recall = parseFloat(form.recall.value) || 0;
+      const f1 = parseFloat(form.f1.value) || 0;
       const notes = form.notes.value;
 
-      await uploadModelVersion(token, file, accuracy, precision, recall, notes);
+      await uploadModelVersion(token, file, accuracy, precision, recall, f1, notes);
       setShowUpload(false);
       setActionMsg("Model berhasil diupload.");
       fetchModels();
@@ -159,18 +200,19 @@ export default function ModelsPage() {
               </div>
             </div>
 
-            <div className="grid md:grid-cols-3 gap-4">
-              <div className="bg-bg-deep border border-line rounded-xl p-4">
-                <div className="flex items-center gap-2 text-text-muted mb-2">
-                  <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.5}>
-                    <path strokeLinecap="round" strokeLinejoin="round" d="M20.25 6.375c0 2.278-3.694 4.125-8.25 4.125S3.75 8.653 3.75 6.375m16.5 0c0-2.278-3.694-4.125-8.25-4.125S3.75 4.097 3.75 6.375m16.5 0v11.25c0 2.278-3.694 4.125-8.25 4.125s-8.25-1.847-8.25-4.125V6.375m16.5 0v3.75m-16.5-3.75v3.75m16.5 0v3.75C20.25 16.153 16.556 18 12 18s-8.25-1.847-8.25-4.125v-3.75" />
-                  </svg>
-                  <span className="text-[12px] font-medium">Versi Model</span>
-                </div>
-                <div className="text-[18px] font-bold text-text-primary font-mono">
-                  {activeModel ? activeModel.file_name : "-"}
-                </div>
+            <div className="bg-bg-deep border border-line rounded-xl p-4 mb-4">
+              <div className="flex items-center gap-2 text-text-muted mb-2">
+                <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.5}>
+                  <path strokeLinecap="round" strokeLinejoin="round" d="M20.25 6.375c0 2.278-3.694 4.125-8.25 4.125S3.75 8.653 3.75 6.375m16.5 0c0-2.278-3.694-4.125-8.25-4.125S3.75 4.097 3.75 6.375m16.5 0v11.25c0 2.278-3.694 4.125-8.25 4.125s-8.25-1.847-8.25-4.125V6.375m16.5 0v3.75m-16.5-3.75v3.75m16.5 0v3.75C20.25 16.153 16.556 18 12 18s-8.25-1.847-8.25-4.125v-3.75" />
+                </svg>
+                <span className="text-[12px] font-medium">Versi Model</span>
               </div>
+              <div className="text-[18px] font-bold text-text-primary font-mono break-all">
+                {activeModel ? activeModel.file_name : "-"}
+              </div>
+            </div>
+
+            <div className="grid md:grid-cols-5 gap-4">
               <div className="bg-bg-deep border border-line rounded-xl p-4">
                 <div className="flex items-center gap-2 text-text-muted mb-2">
                   <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.5}>
@@ -181,6 +223,45 @@ export default function ModelsPage() {
                 <div className="text-[18px] font-bold text-[#34D399] font-mono">
                   {activeModel && activeModel.accuracy != null
                     ? `${(activeModel.accuracy * 100).toFixed(1)}%`
+                    : "-"}
+                </div>
+              </div>
+              <div className="bg-bg-deep border border-line rounded-xl p-4">
+                <div className="flex items-center gap-2 text-text-muted mb-2">
+                  <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.5}>
+                    <path strokeLinecap="round" strokeLinejoin="round" d="M3 13.125C3 12.504 3.504 12 4.125 12h2.25c.621 0 1.125.504 1.125 1.125v6.75C7.5 20.496 6.996 21 6.375 21h-2.25A1.125 1.125 0 013 19.875v-6.75zM9.75 8.625c0-.621.504-1.125 1.125-1.125h2.25c.621 0 1.125.504 1.125 1.125v11.25c0 .621-.504 1.125-1.125 1.125h-2.25a1.125 1.125 0 01-1.125-1.125V8.625zM16.5 4.125c0-.621.504-1.125 1.125-1.125h2.25C20.496 3 21 3.504 21 4.125v15.75c0 .621-.504 1.125-1.125 1.125h-2.25a1.125 1.125 0 01-1.125-1.125V4.125z" />
+                  </svg>
+                  <span className="text-[12px] font-medium">Precision</span>
+                </div>
+                <div className="text-[18px] font-bold text-[#34D399] font-mono">
+                  {activeModel && activeModel.precision_score != null
+                    ? `${(activeModel.precision_score * 100).toFixed(1)}%`
+                    : "-"}
+                </div>
+              </div>
+              <div className="bg-bg-deep border border-line rounded-xl p-4">
+                <div className="flex items-center gap-2 text-text-muted mb-2">
+                  <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.5}>
+                    <path strokeLinecap="round" strokeLinejoin="round" d="M3 13.125C3 12.504 3.504 12 4.125 12h2.25c.621 0 1.125.504 1.125 1.125v6.75C7.5 20.496 6.996 21 6.375 21h-2.25A1.125 1.125 0 013 19.875v-6.75zM9.75 8.625c0-.621.504-1.125 1.125-1.125h2.25c.621 0 1.125.504 1.125 1.125v11.25c0 .621-.504 1.125-1.125 1.125h-2.25a1.125 1.125 0 01-1.125-1.125V8.625zM16.5 4.125c0-.621.504-1.125 1.125-1.125h2.25C20.496 3 21 3.504 21 4.125v15.75c0 .621-.504 1.125-1.125 1.125h-2.25a1.125 1.125 0 01-1.125-1.125V4.125z" />
+                  </svg>
+                  <span className="text-[12px] font-medium">Recall</span>
+                </div>
+                <div className="text-[18px] font-bold text-[#34D399] font-mono">
+                  {activeModel && activeModel.recall_score != null
+                    ? `${(activeModel.recall_score * 100).toFixed(1)}%`
+                    : "-"}
+                </div>
+              </div>
+              <div className="bg-bg-deep border border-line rounded-xl p-4">
+                <div className="flex items-center gap-2 text-text-muted mb-2">
+                  <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.5}>
+                    <path strokeLinecap="round" strokeLinejoin="round" d="M3 13.125C3 12.504 3.504 12 4.125 12h2.25c.621 0 1.125.504 1.125 1.125v6.75C7.5 20.496 6.996 21 6.375 21h-2.25A1.125 1.125 0 013 19.875v-6.75zM9.75 8.625c0-.621.504-1.125 1.125-1.125h2.25c.621 0 1.125.504 1.125 1.125v11.25c0 .621-.504 1.125-1.125 1.125h-2.25a1.125 1.125 0 01-1.125-1.125V8.625zM16.5 4.125c0-.621.504-1.125 1.125-1.125h2.25C20.496 3 21 3.504 21 4.125v15.75c0 .621-.504 1.125-1.125 1.125h-2.25a1.125 1.125 0 01-1.125-1.125V4.125z" />
+                  </svg>
+                  <span className="text-[12px] font-medium">F1 Score</span>
+                </div>
+                <div className="text-[18px] font-bold text-[#34D399] font-mono">
+                  {activeModel && activeModel.f1_score != null
+                    ? `${(activeModel.f1_score * 100).toFixed(1)}%`
                     : "-"}
                 </div>
               </div>
@@ -225,6 +306,11 @@ export default function ModelsPage() {
               <div>
                 <label className="block text-[13px] text-text-secondary mb-2">Recall</label>
                 <input type="number" name="recall" step="0.001" min="0" max="1" placeholder="0.93"
+                  className="w-full bg-bg-deep border border-line rounded-lg px-3 py-2.5 text-[14px] focus:outline-none focus:border-teal transition-colors" />
+              </div>
+              <div>
+                <label className="block text-[13px] text-text-secondary mb-2">F1 Score</label>
+                <input type="number" name="f1" step="0.001" min="0" max="1" placeholder="0.92"
                   className="w-full bg-bg-deep border border-line rounded-lg px-3 py-2.5 text-[14px] focus:outline-none focus:border-teal transition-colors" />
               </div>
             </div>
@@ -272,35 +358,99 @@ export default function ModelsPage() {
                         <span className="text-[11px] text-text-muted border border-line-bright px-2.5 py-0.5 rounded-full">Tidak Aktif</span>
                       )}
                     </div>
-                    <div className="flex flex-wrap gap-x-5 gap-y-1 text-[13px] text-text-muted">
-                      {model.accuracy != null && (
-                        <span>Accuracy: <strong className="text-text-secondary">{(model.accuracy * 100).toFixed(1)}%</strong></span>
-                      )}
-                      {model.precision_score != null && (
-                        <span>Precision: <strong className="text-text-secondary">{(model.precision_score * 100).toFixed(1)}%</strong></span>
-                      )}
-                      {model.recall_score != null && (
-                        <span>Recall: <strong className="text-text-secondary">{(model.recall_score * 100).toFixed(1)}%</strong></span>
-                      )}
-                      <span>
-                        Dibuat: {new Date(model.trained_at).toLocaleDateString("id-ID", {
-                          year: "numeric", month: "long", day: "numeric",
-                          hour: "2-digit", minute: "2-digit",
-                        })}
-                      </span>
-                    </div>
-                  </div>
-                  {model.status !== "active" && (
-                    <button onClick={() => handleActivate(model.id)} disabled={activatingId === model.id}
-                      className="text-[13px] text-teal border border-teal/40 px-4 py-2 rounded-lg hover:bg-teal/10 transition-all disabled:opacity-50 shrink-0">
-                      {activatingId === model.id ? (
-                        <span className="flex items-center gap-1.5">
-                          <span className="w-3.5 h-3.5 border-2 border-teal border-t-transparent rounded-full animate-spin" />
-                          ...
+                    {editingId === model.id ? (
+                      <div className="flex flex-wrap gap-x-4 gap-y-3">
+                        <div>
+                          <label className="block text-[11px] text-text-muted mb-1">Accuracy (%)</label>
+                          <input type="number" step="0.1" min="0" max="100"
+                            value={editForm.accuracy}
+                            onChange={(e) => setEditForm({ ...editForm, accuracy: e.target.value })}
+                            className="w-24 bg-bg-deep border border-line rounded px-2.5 py-1.5 text-[13px] focus:outline-none focus:border-teal" />
+                        </div>
+                        <div>
+                          <label className="block text-[11px] text-text-muted mb-1">Precision (%)</label>
+                          <input type="number" step="0.1" min="0" max="100"
+                            value={editForm.precision_score}
+                            onChange={(e) => setEditForm({ ...editForm, precision_score: e.target.value })}
+                            className="w-24 bg-bg-deep border border-line rounded px-2.5 py-1.5 text-[13px] focus:outline-none focus:border-teal" />
+                        </div>
+                        <div>
+                          <label className="block text-[11px] text-text-muted mb-1">Recall (%)</label>
+                          <input type="number" step="0.1" min="0" max="100"
+                            value={editForm.recall_score}
+                            onChange={(e) => setEditForm({ ...editForm, recall_score: e.target.value })}
+                            className="w-24 bg-bg-deep border border-line rounded px-2.5 py-1.5 text-[13px] focus:outline-none focus:border-teal" />
+                        </div>
+                        <div>
+                          <label className="block text-[11px] text-text-muted mb-1">F1 Score (%)</label>
+                          <input type="number" step="0.1" min="0" max="100"
+                            value={editForm.f1_score}
+                            onChange={(e) => setEditForm({ ...editForm, f1_score: e.target.value })}
+                            className="w-24 bg-bg-deep border border-line rounded px-2.5 py-1.5 text-[13px] focus:outline-none focus:border-teal" />
+                        </div>
+                        <div className="w-full">
+                          <label className="block text-[11px] text-text-muted mb-1">Catatan</label>
+                          <textarea rows={1}
+                            value={editForm.notes}
+                            onChange={(e) => setEditForm({ ...editForm, notes: e.target.value })}
+                            className="w-full bg-bg-deep border border-line rounded px-2.5 py-1.5 text-[13px] focus:outline-none focus:border-teal resize-none" />
+                        </div>
+                      </div>
+                    ) : (
+                      <div className="flex flex-wrap gap-x-5 gap-y-1 text-[13px] text-text-muted">
+                        {model.accuracy != null && (
+                          <span>Accuracy: <strong className="text-text-secondary">{(model.accuracy * 100).toFixed(1)}%</strong></span>
+                        )}
+                        {model.precision_score != null && (
+                          <span>Precision: <strong className="text-text-secondary">{(model.precision_score * 100).toFixed(1)}%</strong></span>
+                        )}
+                        {model.recall_score != null && (
+                          <span>Recall: <strong className="text-text-secondary">{(model.recall_score * 100).toFixed(1)}%</strong></span>
+                        )}
+                        {model.f1_score != null && (
+                          <span>F1 Score: <strong className="text-text-secondary">{(model.f1_score * 100).toFixed(1)}%</strong></span>
+                        )}
+                        <span>
+                          Dibuat: {new Date(model.trained_at).toLocaleDateString("id-ID", {
+                            year: "numeric", month: "long", day: "numeric",
+                            hour: "2-digit", minute: "2-digit",
+                          })}
                         </span>
-                      ) : "Aktifkan"}
-                    </button>
-                  )}
+                      </div>
+                    )}
+                  </div>
+                  <div className="flex items-center gap-2 shrink-0">
+                    {editingId === model.id ? (
+                      <>
+                        <button onClick={() => saveEdit(model.id)}
+                          className="text-[13px] font-semibold text-[#062220] bg-teal px-4 py-2 rounded-lg hover:bg-[#5EEAD4] transition-all">
+                          Simpan
+                        </button>
+                        <button onClick={cancelEdit}
+                          className="text-[13px] text-text-muted border border-line-bright px-4 py-2 rounded-lg hover:text-text-primary transition-all">
+                          Batal
+                        </button>
+                      </>
+                    ) : (
+                      <>
+                        <button onClick={() => startEdit(model)}
+                          className="text-[13px] text-text-muted border border-line-bright px-3 py-2 rounded-lg hover:text-text-primary hover:border-text-muted transition-all">
+                          Edit
+                        </button>
+                        {model.status !== "active" && (
+                          <button onClick={() => handleActivate(model.id)} disabled={activatingId === model.id}
+                            className="text-[13px] text-teal border border-teal/40 px-4 py-2 rounded-lg hover:bg-teal/10 transition-all disabled:opacity-50">
+                            {activatingId === model.id ? (
+                              <span className="flex items-center gap-1.5">
+                                <span className="w-3.5 h-3.5 border-2 border-teal border-t-transparent rounded-full animate-spin" />
+                                ...
+                              </span>
+                            ) : "Aktifkan"}
+                          </button>
+                        )}
+                      </>
+                    )}
+                  </div>
                 </div>
               </div>
             ))}

@@ -40,6 +40,7 @@ class ModelVersionResponse(BaseModel):
     accuracy: Optional[float]
     precision_score: Optional[float]
     recall_score: Optional[float]
+    f1_score: Optional[float]
     status: str
     trained_at: datetime
 
@@ -63,6 +64,14 @@ class ScanAdminResponse(BaseModel):
 class UpdateScanRequest(BaseModel):
     """Request untuk update data scan dari admin."""
     session_id: Optional[str] = None
+
+
+class ModelUpdateRequest(BaseModel):
+    accuracy: Optional[float] = None
+    precision_score: Optional[float] = None
+    recall_score: Optional[float] = None
+    f1_score: Optional[float] = None
+    notes: Optional[str] = None
 
 
 class TrainingJobResponse(BaseModel):

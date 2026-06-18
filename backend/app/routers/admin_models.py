@@ -14,7 +14,7 @@ from sqlalchemy.orm import Session
 from app.core.database import get_db
 from app.core.deps import get_current_admin
 from app.models.model_version import ModelVersion
-from app.schemas.admin import ModelVersionResponse
+from app.schemas.admin import ModelVersionResponse, ModelUpdateRequest
 from app.services import ml_inference_service
 
 router = APIRouter(prefix="/api/admin/models", tags=["Admin - Model AI"])
@@ -59,6 +59,7 @@ def upload_new_model_version(
     accuracy: float = 0.0,
     precision_score: float = 0.0,
     recall_score: float = 0.0,
+    f1_score: float = 0.0,
     notes: str = "",
     db: Session = Depends(get_db),
     current_admin: dict = Depends(get_current_admin),
@@ -82,6 +83,7 @@ def upload_new_model_version(
         accuracy=accuracy,
         precision_score=precision_score,
         recall_score=recall_score,
+        f1_score=f1_score,
         status="inactive",
         notes=notes,
     )
@@ -119,3 +121,34 @@ def activate_model_version(
     return {
         "message": f"Model '{target.file_name}' sekarang aktif dan langsung dipakai untuk prediksi."
     }
+
+
+@router.patch("/{model_id}", response_model=ModelVersionResponse)
+def update_model_metadata(
+    model_id: int,
+    body: ModelUpdateRequest,
+    db: Session = Depends(get_db),
+    current_admin: dict = Depends(get_current_admin),
+):
+    """
+    Update metadata model (accuracy, precision, recall, notes) tanpa upload ulang.
+    Berguna kalau admin lupa mengisi nilai accuracy saat upload.
+    """
+    target = db.query(ModelVersion).filter(ModelVersion.id == model_id).first()
+    if not target:
+        raise HTTPException(status_code=404, detail="Versi model tidak ditemukan")
+
+    if body.accuracy is not None:
+        target.accuracy = body.accuracy
+    if body.precision_score is not None:
+        target.precision_score = body.precision_score
+    if body.recall_score is not None:
+        target.recall_score = body.recall_score
+    if body.f1_score is not None:
+        target.f1_score = body.f1_score
+    if body.notes is not None:
+        target.notes = body.notes
+
+    db.commit()
+    db.refresh(target)
+    return target
