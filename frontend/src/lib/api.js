@@ -155,3 +155,35 @@ export async function deleteScan(token, scanId) {
   if (!res.ok) throw new Error("Gagal menghapus scan");
   return res.json();
 }
+
+export async function triggerTraining(token) {
+  const res = await fetch(`${API_URL}/api/admin/training/trigger`, {
+    method: "POST",
+    headers: { Authorization: `Bearer ${token}` },
+  });
+  if (!res.ok) {
+    const error = await res.json().catch(() => ({}));
+    throw new Error(error.detail || "Gagal memulai training");
+  }
+  return res.json();
+}
+
+export async function getTrainingJobs(token) {
+  const res = await fetch(`${API_URL}/api/admin/training/jobs`, {
+    headers: { Authorization: `Bearer ${token}` },
+  });
+  if (!res.ok) throw new Error("Gagal mengambil data training job");
+  return res.json();
+}
+
+export async function cancelTrainingJob(token, jobId) {
+  const res = await fetch(`${API_URL}/api/admin/training/${jobId}/cancel`, {
+    method: "PATCH",
+    headers: { Authorization: `Bearer ${token}` },
+  });
+  if (!res.ok) {
+    const error = await res.json().catch(() => ({}));
+    throw new Error(error.detail || "Gagal membatalkan training");
+  }
+  return res.json();
+}

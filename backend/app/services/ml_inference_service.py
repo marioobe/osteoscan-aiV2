@@ -49,10 +49,16 @@ def _load_model():
 
 
 def preprocess_image(file_bytes: bytes) -> np.ndarray:
-    """Ubah bytes gambar jadi array siap dipakai model (resize, normalisasi)."""
+    """Ubah bytes gambar jadi array siap dipakai model.
+
+    PENTING: model osteo_full_model.keras punya layer Lambda(preprocess_input)
+    di dalamnya yang sudah menangani normalisasi (rentang -1 s.d 1, sesuai cara
+    MobileNetV2 dilatih). Jangan tambahkan normalisasi /255.0 di sini — itu akan
+    menyebabkan double-preprocessing dan merusak akurasi prediksi.
+    """
     image = Image.open(io.BytesIO(file_bytes)).convert("RGB")
     image = image.resize(IMG_SIZE)
-    array = np.array(image) / 255.0
+    array = np.array(image, dtype=np.float32)  # pixel mentah 0-255, JANGAN dibagi 255
     array = np.expand_dims(array, axis=0)  # tambah dimensi batch
     return array
 

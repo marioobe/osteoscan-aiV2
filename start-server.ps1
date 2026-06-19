@@ -51,6 +51,6 @@ Write-Host "========================================" -ForegroundColor Cyan
 Write-Host "  Servers are starting up..." -ForegroundColor Green
 Write-Host "  Backend  : http://localhost:8000" -ForegroundColor Green
 Write-Host "  API Docs : http://localhost:8000/docs" -ForegroundColor Green
-Write-Host "  Frontend : http://localhost:3000" -ForegroundColor Green
+Write-Host "  Frontend : http://localhost:3000/osteoscan-ai/" -ForegroundColor Green
 Write-Host "========================================" -ForegroundColor Cyan
 Write-Host "  Run .\stop-server.ps1 to stop" -ForegroundColor Gray

@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
-import { getModelVersions, uploadModelVersion, activateModelVersion, updateModelVersion } from "@/lib/api";
+import { getModelVersions, uploadModelVersion, activateModelVersion, updateModelVersion, getTrainingPool, triggerTraining, getTrainingJobs, cancelTrainingJob } from "@/lib/api";
 
 export default function ModelsPage() {
   const router = useRouter();
@@ -18,6 +18,13 @@ export default function ModelsPage() {
 
   const [editingId, setEditingId] = useState(null);
   const [editForm, setEditForm] = useState({ accuracy: "", precision_score: "", recall_score: "", f1_score: "", notes: "" });
+
+  const [trainingJobs, setTrainingJobs] = useState([]);
+  const [approvedCount, setApprovedCount] = useState(0);
+  const [trainingLoading, setTrainingLoading] = useState(false);
+  const [triggerResult, setTriggerResult] = useState(null);
+  const [triggering, setTriggering] = useState(false);
+  const [cancellingId, setCancellingId] = useState(null);
 
   const activeModel = models.find((m) => m.status === "active");
   const latestModel = models.length > 0 ? models[0] : null;
@@ -45,6 +52,59 @@ export default function ModelsPage() {
     const token = localStorage.getItem("osteoscan_admin_token");
     if (!token) return;
     getModelVersions(token).then(setModels).catch(() => {});
+  }
+
+  function fetchTrainingData() {
+    const token = localStorage.getItem("osteoscan_admin_token");
+    if (!token) return;
+    getTrainingPool(token, "approved")
+      .then((data) => setApprovedCount(data.length))
+      .catch(() => {});
+    getTrainingJobs(token)
+      .then(setTrainingJobs)
+      .catch(() => {});
+  }
+
+  useEffect(() => {
+    if (!localStorage.getItem("osteoscan_admin_token")) return;
+    fetchTrainingData();
+  }, []);
+
+  async function handleTriggerTraining() {
+    const token = localStorage.getItem("osteoscan_admin_token");
+    if (!token) return;
+    setTriggering(true);
+    setTriggerResult(null);
+    try {
+      const result = await triggerTraining(token);
+      setTriggerResult(result);
+      fetchTrainingData();
+    } catch (err) {
+      setTriggerResult({ error: err.message });
+    } finally {
+      setTriggering(false);
+    }
+  }
+
+  async function handleCancelJob(jobId) {
+    const token = localStorage.getItem("osteoscan_admin_token");
+    if (!token) return;
+    if (!confirm("Yakin ingin membatalkan training job ini?")) return;
+    setCancellingId(jobId);
+    try {
+      await cancelTrainingJob(token, jobId);
+      fetchTrainingData();
+    } catch (err) {
+      setActionMsg(err.message);
+    } finally {
+      setCancellingId(null);
+    }
+  }
+
+  function copyToClipboard(text) {
+    navigator.clipboard.writeText(text).then(() => {
+      setActionMsg("Teks berhasil disalin!");
+    }).catch(() => {});
   }
 
   function handleActivate(modelId) {
@@ -113,10 +173,10 @@ export default function ModelsPage() {
     setUploadError("");
 
     try {
-      const accuracy = parseFloat(form.accuracy.value) || 0;
-      const precision = parseFloat(form.precision.value) || 0;
-      const recall = parseFloat(form.recall.value) || 0;
-      const f1 = parseFloat(form.f1.value) || 0;
+      const accuracy = (parseFloat(form.accuracy.value) || 0) / 100;
+      const precision = (parseFloat(form.precision.value) || 0) / 100;
+      const recall = (parseFloat(form.recall.value) || 0) / 100;
+      const f1 = (parseFloat(form.f1.value) || 0) / 100;
       const notes = form.notes.value;
 
       await uploadModelVersion(token, file, accuracy, precision, recall, f1, notes);
@@ -294,23 +354,23 @@ export default function ModelsPage() {
                   className="w-full text-[13px] file:mr-3 file:py-2 file:px-4 file:rounded-lg file:border-0 file:text-[13px] file:font-semibold file:bg-teal file:text-[#062220] hover:file:bg-[#5EEAD4] file:cursor-pointer bg-bg-deep border border-line rounded-lg px-3 py-2 focus:outline-none focus:border-teal transition-colors" />
               </div>
               <div>
-                <label className="block text-[13px] text-text-secondary mb-2">Accuracy</label>
-                <input type="number" name="accuracy" step="0.001" min="0" max="1" placeholder="0.95"
+                <label className="block text-[13px] text-text-secondary mb-2">Accuracy (%)</label>
+                <input type="number" name="accuracy" step="0.1" min="0" max="100" placeholder="95"
                   className="w-full bg-bg-deep border border-line rounded-lg px-3 py-2.5 text-[14px] focus:outline-none focus:border-teal transition-colors" />
               </div>
               <div>
-                <label className="block text-[13px] text-text-secondary mb-2">Precision</label>
-                <input type="number" name="precision" step="0.001" min="0" max="1" placeholder="0.94"
+                <label className="block text-[13px] text-text-secondary mb-2">Precision (%)</label>
+                <input type="number" name="precision" step="0.1" min="0" max="100" placeholder="94"
                   className="w-full bg-bg-deep border border-line rounded-lg px-3 py-2.5 text-[14px] focus:outline-none focus:border-teal transition-colors" />
               </div>
               <div>
-                <label className="block text-[13px] text-text-secondary mb-2">Recall</label>
-                <input type="number" name="recall" step="0.001" min="0" max="1" placeholder="0.93"
+                <label className="block text-[13px] text-text-secondary mb-2">Recall (%)</label>
+                <input type="number" name="recall" step="0.1" min="0" max="100" placeholder="93"
                   className="w-full bg-bg-deep border border-line rounded-lg px-3 py-2.5 text-[14px] focus:outline-none focus:border-teal transition-colors" />
               </div>
               <div>
-                <label className="block text-[13px] text-text-secondary mb-2">F1 Score</label>
-                <input type="number" name="f1" step="0.001" min="0" max="1" placeholder="0.92"
+                <label className="block text-[13px] text-text-secondary mb-2">F1 Score (%)</label>
+                <input type="number" name="f1" step="0.1" min="0" max="100" placeholder="92"
                   className="w-full bg-bg-deep border border-line rounded-lg px-3 py-2.5 text-[14px] focus:outline-none focus:border-teal transition-colors" />
               </div>
             </div>
@@ -328,6 +388,148 @@ export default function ModelsPage() {
             </button>
           </form>
         )}
+
+        {/* ─── Training Model Section ─── */}
+        <div className="bg-bg-panel border border-line rounded-xl p-6 mb-8">
+          <div className="flex items-center gap-3 mb-6">
+            <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-[#F59E0B] to-[#F97316] flex items-center justify-center">
+              <svg className="w-6 h-6 text-[#062220]" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.5}>
+                <path strokeLinecap="round" strokeLinejoin="round" d="M4.5 12a7.5 7.5 0 0015 0m-15 0a7.5 7.5 0 1115 0m-15 0H3m16.5 0H21m-1.5 0H12m-8.457 3.077l1.41-.513m14.095-5.13l1.41-.513M5.106 17.785l1.15-.964m11.49-9.642l1.149-.964M7.5 21l.645-.516m7.86-11.968l.645-.516m-5.64 12.903l.645-.516" />
+              </svg>
+            </div>
+            <div>
+              <h3 className="font-display text-[16px]">Training Model</h3>
+              <p className="text-[12.5px] text-text-muted">Trigger retraining model dengan data dari training pool ke Google Colab</p>
+            </div>
+          </div>
+
+          {/* Trigger Button & Approved Count */}
+          <div className="bg-bg-deep border border-line rounded-xl p-4 mb-4 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+            <div>
+              <p className="text-[13px] text-text-muted mb-1">Data siap training</p>
+              <p className="text-[22px] font-bold font-mono">
+                {approvedCount} <span className="text-[14px] text-text-muted font-normal">sampel</span>
+              </p>
+            </div>
+            <button onClick={handleTriggerTraining} disabled={triggering || approvedCount === 0}
+              className="text-[14px] font-semibold text-[#062220] bg-gradient-to-r from-[#F59E0B] to-[#F97316] px-6 py-2.5 rounded-lg hover:opacity-90 transition-all disabled:opacity-50">
+              {triggering ? (
+                <span className="flex items-center gap-1.5">
+                  <span className="w-3.5 h-3.5 border-2 border-[#062220] border-t-transparent rounded-full animate-spin" />
+                  Memulai...
+                </span>
+              ) : "Mulai Training"}
+            </button>
+          </div>
+
+          {/* Trigger Result */}
+          {triggerResult && (
+            <div className={`rounded-xl p-4 mb-4 text-[13px] ${
+              triggerResult.error
+                ? "bg-rose/10 border border-rose/25 text-rose"
+                : "bg-teal-dim border border-teal/25 text-teal"
+            }`}>
+              {triggerResult.error ? (
+                <p>{triggerResult.error}</p>
+              ) : (
+                <div>
+                  <p className="mb-3 font-medium">✓ {triggerResult.message}</p>
+                  {triggerResult.warning && (
+                    <div className="rounded-xl p-4 mb-4 text-[13px] bg-amber/10 border border-amber/25 text-amber">
+                      <p>⚠ {triggerResult.warning}</p>
+                    </div>
+                  )}
+                  <div className="space-y-2.5">
+                    <div>
+                      <label className="block text-[11.5px] text-text-muted mb-1">Manifest URL</label>
+                      <div className="flex gap-2">
+                        <input type="text" readOnly value={triggerResult.manifest_url}
+                          className="flex-1 bg-bg-deep border border-line rounded-lg px-3 py-2 text-[12px] font-mono focus:outline-none" />
+                        <button onClick={() => copyToClipboard(triggerResult.manifest_url)}
+                          className="text-[12px] text-teal border border-teal/30 px-3 py-2 rounded-lg hover:bg-teal/10 transition-all">Salin</button>
+                      </div>
+                    </div>
+                    <div>
+                      <label className="block text-[11.5px] text-text-muted mb-1">Job Token</label>
+                      <div className="flex gap-2">
+                        <input type="text" readOnly value={triggerResult.job_token}
+                          className="flex-1 bg-bg-deep border border-line rounded-lg px-3 py-2 text-[12px] font-mono focus:outline-none" />
+                        <button onClick={() => copyToClipboard(triggerResult.job_token)}
+                          className="text-[12px] text-teal border border-teal/30 px-3 py-2 rounded-lg hover:bg-teal/10 transition-all">Salin</button>
+                      </div>
+                    </div>
+                    <div>
+                      <label className="block text-[11.5px] text-text-muted mb-1">API Base URL (isi manual di Colab)</label>
+                      <div className="flex gap-2">
+                        <input type="text" readOnly value={window.location.origin}
+                          className="flex-1 bg-bg-deep border border-line rounded-lg px-3 py-2 text-[12px] font-mono focus:outline-none" />
+                        <button onClick={() => copyToClipboard(window.location.origin)}
+                          className="text-[12px] text-teal border border-teal/30 px-3 py-2 rounded-lg hover:bg-teal/10 transition-all">Salin</button>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              )}
+            </div>
+          )}
+
+          {/* Training Job History */}
+          <div>
+            <h4 className="font-display text-[14px] mb-3">Riwayat Training Job</h4>
+            {trainingJobs.length === 0 ? (
+              <p className="text-[13px] text-text-muted">Belum ada training job.</p>
+            ) : (
+              <div className="overflow-x-auto">
+                <table className="w-full text-[13px]">
+                  <thead>
+                    <tr className="text-text-muted border-b border-line">
+                      <th className="text-left py-2 pr-4 font-medium">Job</th>
+                      <th className="text-left py-2 pr-4 font-medium">Tgl</th>
+                      <th className="text-left py-2 pr-4 font-medium">Sampel</th>
+                      <th className="text-left py-2 pr-4 font-medium">Status</th>
+                      <th className="text-left py-2 font-medium">Aksi</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {trainingJobs.map((job) => (
+                      <tr key={job.id} className="border-b border-line/50">
+                        <td className="py-3 pr-4 font-mono text-[12px]">#{job.id}</td>
+                        <td className="py-3 pr-4 text-text-muted">
+                          {new Date(job.started_at).toLocaleDateString("id-ID", {
+                            day: "numeric", month: "short", hour: "2-digit", minute: "2-digit",
+                          })}
+                        </td>
+                        <td className="py-3 pr-4 font-mono">{job.num_samples ?? "-"}</td>
+                        <td className="py-3 pr-4">
+                          {job.status === "running" && (
+                            <span className="flex items-center gap-1.5 text-[#F5B454]">
+                              <span className="w-2 h-2 bg-[#F5B454] rounded-full animate-pulse" />
+                              Running
+                            </span>
+                          )}
+                          {job.status === "done" && (
+                            <span className="text-teal">Selesai</span>
+                          )}
+                          {job.status === "failed" && (
+                            <span className="text-rose">Gagal</span>
+                          )}
+                        </td>
+                        <td className="py-3">
+                          {job.status === "running" && (
+                            <button onClick={() => handleCancelJob(job.id)} disabled={cancellingId === job.id}
+                              className="text-[12px] text-rose border border-rose/30 px-3 py-1.5 rounded-lg hover:bg-rose/10 transition-all disabled:opacity-50">
+                              {cancellingId === job.id ? "..." : "Batalkan"}
+                            </button>
+                          )}
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            )}
+          </div>
+        </div>
 
         {loading ? (
           <div className="flex items-center justify-center py-12">

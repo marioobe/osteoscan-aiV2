@@ -15,5 +15,7 @@ class TrainingJob(Base):
     status = Column(String(20), default="running")     # running / done / failed
     dataset_snapshot_info = Column(Text, nullable=True)  # info ringkas dataset yang dipakai (jumlah data, dll)
     error_message = Column(Text, nullable=True)
+    job_token = Column(String(64), unique=True, nullable=True)   # token unik utk auth upload dari Colab
+    num_samples = Column(Integer, nullable=True)                 # jumlah sampel di job ini
     started_at = Column(DateTime, server_default=func.now())
     finished_at = Column(DateTime, nullable=True)

@@ -9,7 +9,7 @@ from slowapi.errors import RateLimitExceeded
 
 from app.core.config import settings
 from app.core.database import Base, engine
-from app.routers import auth, scan, admin_dashboard, admin_training_pool, admin_models, admin_scans
+from app.routers import auth, scan, admin_dashboard, admin_training_pool, admin_models, admin_scans, admin_training
 from app.routers.public_models import router as public_models_router
 from app.routers.scan import limiter
 
@@ -44,6 +44,7 @@ app.include_router(admin_training_pool.router)
 app.include_router(admin_models.router)
 app.include_router(admin_scans.router)
 app.include_router(public_models_router)
+app.include_router(admin_training.router)
 
 
 @app.get("/")
