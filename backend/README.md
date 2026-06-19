@@ -71,3 +71,12 @@ backend/
   baru harus disimpan dengan nama file berbeda (lihat tabel `model_versions`).
 - **Endpoint upload dibatasi rate limit** (default 5x/hari per IP) sesuai keputusan
   di RPD — bisa diubah lewat `.env` (`RATE_LIMIT_UPLOAD`).
+
+## Perubahan per 19 Juni 2026
+
+Fitur "Mulai Training" di Admin Panel **dihapus** karena hanya melatih model dari
+sampel kecil hasil upload user, bukan dari dataset lengkap Google Drive.
+Endpoint `POST /api/admin/training/{job_id}/upload-model` tetap aktif untuk
+kompatibilitas dengan Colab notebook.
+Workflow training yang benar: jalankan notebook di Google Colab secara manual
+dengan dataset lengkap, lalu upload hasil `.keras` via `POST /api/admin/models/upload`.

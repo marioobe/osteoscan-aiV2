@@ -72,37 +72,3 @@ class ModelUpdateRequest(BaseModel):
     recall_score: Optional[float] = None
     f1_score: Optional[float] = None
     notes: Optional[str] = None
-
-
-class TrainingJobResponse(BaseModel):
-    """Status proses training yang sedang/sudah berjalan."""
-    id: int
-    status: str
-    dataset_snapshot_info: Optional[str]
-    error_message: Optional[str]
-    started_at: datetime
-    finished_at: Optional[datetime]
-
-    class Config:
-        from_attributes = True
-
-
-class TrainingJobDetailResponse(TrainingJobResponse):
-    """Detail training job termasuk token & jumlah sampel (untuk display admin)."""
-    job_token: Optional[str] = None
-    num_samples: Optional[int] = None
-
-
-class TriggerTrainingResponse(BaseModel):
-    """Response setelah admin trigger training."""
-    job_id: int
-    message: str
-    num_samples: int
-    manifest_url: str
-    job_token: str
-    warning: Optional[str] = None
-
-
-class CancelTrainingResponse(BaseModel):
-    """Response setelah admin batalkan training job."""
-    message: str

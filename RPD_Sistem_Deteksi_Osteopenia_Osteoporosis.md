@@ -348,3 +348,37 @@ Untuk tahap awal (sesuai Bagian 6), proses ini **manual**: admin export dataset 
 - Notifikasi otomatis ke admin saat pool data training sudah mencapai jumlah tertentu
 - Integrasi otomatis penuh Colab via API/webhook (tanpa proses manual)
 - Export laporan statistik dalam bentuk PDF
+
+---
+
+## 10. Perubahan — Fitur "Mulai Training" di Admin Panel
+
+### 10.1 Status: Dihapus/Dinonaktifkan per 19 Juni 2026
+
+Fitur tombol "Mulai Training" di halaman Admin Panel → Manajemen Model AI beserta
+seluruh endpoint backend yang mendukungnya (trigger, manifest, jobs list, cancel)
+telah **dihapus**.
+
+### 10.2 Alasan
+
+Fitur "Mulai Training" hanya melatih model dari sampel manifest yang baru diupload
+user (jumlah sangat kecil, contoh 6 gambar), **bukan** dari dataset asli yang lengkap
+(~300–630 gambar per kelas di Google Drive). Akibatnya model yang dihasilkan lewat
+jalur ini kualitasnya tidak bisa diandalkan secara statistik.
+
+### 10.3 Workflow Training yang Benar
+
+a. Jalankan notebook `eVOsteoScan_MobileNetV2_Dense_UPDATED.ipynb` secara **MANUAL**
+   di Google Colab, pastikan menggunakan dataset lengkap dari Google Drive
+   (jangan isi `API_BASE_URL`/`JOB_TOKEN` di Training Config supaya tidak skip
+   ke manifest kecil).
+b. Setelah training selesai dan model gabungan (`osteo_full_model.keras`) tersimpan,
+   download file tersebut.
+c. Upload manual lewat Admin Panel → Manajemen Model AI → **"+ Upload Model Baru"**
+   (menggunakan endpoint `POST /api/admin/models/upload`).
+
+### 10.4 Catatan untuk Pengembangan ke Depan
+
+Kalau suatu saat ingin membangun fitur retraining otomatis dari feedback user,
+itu harus **menggabungkan** sampel baru **DENGAN** dataset asli yang lengkap,
+bukan menggantikannya.
